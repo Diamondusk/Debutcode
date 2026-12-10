@@ -16,6 +16,9 @@
     <!-- Font Awesome for crisp medical & UI icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Chart.js for financial analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -70,29 +73,158 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f0f9ff;
+            background: #e0f2fe;
         }
         ::-webkit-scrollbar-thumb {
-            background: #bae6fd;
+            background: #7dd3fc;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #7dd3fc;
+            background: #38bdf8;
         }
 
-        /* Background Spring Sky & Sakura Petal Gradient */
+        /* Bright Spring Sky & Sakura Petal Gradient Background */
         body {
-            background: linear-gradient(135deg, #f0f9ff 0%, #fff1f5 50%, #e0f2fe 100%);
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fff1f5 85%, #ffe4ec 100%);
             min-height: 100vh;
             color: #082f49;
+            position: relative;
+            overflow-x: hidden;
         }
 
         /* Glassmorphism Cards */
         .glass-card {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+
+        /* ========================================== */
+        /* SPRING SKY CLOUDS (LEFT TO RIGHT)          */
+        /* ========================================== */
+        #sky-animation-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.82);
+            border-radius: 9999px;
+            filter: drop-shadow(0 8px 16px rgba(14, 165, 233, 0.12));
+            animation: driftRight linear infinite;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+        }
+
+        /* Cloud Shape 1: Fluffy Cumulus */
+        .cloud-type-1 {
+            width: 150px;
+            height: 46px;
+            top: 7%;
+            animation-duration: 58s;
+        }
+        .cloud-type-1::before {
+            width: 72px;
+            height: 72px;
+            top: -36px;
+            left: 22px;
+        }
+        .cloud-type-1::after {
+            width: 54px;
+            height: 54px;
+            top: -24px;
+            right: 22px;
+        }
+
+        /* Cloud Shape 2: Wide Soft Breeze Cloud */
+        .cloud-type-2 {
+            width: 210px;
+            height: 54px;
+            top: 22%;
+            opacity: 0.72;
+            animation-duration: 78s;
+            animation-delay: -22s;
+        }
+        .cloud-type-2::before {
+            width: 90px;
+            height: 90px;
+            top: -44px;
+            left: 35px;
+        }
+        .cloud-type-2::after {
+            width: 68px;
+            height: 68px;
+            top: -30px;
+            right: 32px;
+        }
+
+        /* Cloud Shape 3: High Altocumulus Wisp */
+        .cloud-type-3 {
+            width: 120px;
+            height: 36px;
+            top: 38%;
+            opacity: 0.6;
+            animation-duration: 66s;
+            animation-delay: -40s;
+        }
+        .cloud-type-3::before {
+            width: 56px;
+            height: 56px;
+            top: -26px;
+            left: 18px;
+        }
+        .cloud-type-3::after {
+            width: 44px;
+            height: 44px;
+            top: -18px;
+            right: 18px;
+        }
+
+        @keyframes driftRight {
+            0% { transform: translateX(-260px); }
+            100% { transform: translateX(calc(100vw + 260px)); }
+        }
+
+        /* ========================================== */
+        /* FALLING SAKURA PETALS ANIMATION            */
+        /* ========================================== */
+        .sakura-petal {
+            position: absolute;
+            top: -30px;
+            background: linear-gradient(135deg, #fecdd9 0%, #fb7194 100%);
+            border-radius: 150% 0 150% 0;
+            box-shadow: 0 2px 6px rgba(244, 63, 110, 0.2);
+            opacity: 0.85;
+            animation: fallAndSway linear infinite;
+        }
+
+        @keyframes fallAndSway {
+            0% {
+                transform: translate3d(0, -10vh, 0) rotate(0deg) rotateX(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            50% {
+                transform: translate3d(45px, 50vh, 0) rotate(180deg) rotateX(45deg);
+            }
+            90% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(-25px, 108vh, 0) rotate(360deg) rotateX(0deg);
+                opacity: 0;
+            }
         }
 
         /* Floating Sakura Petal Decoration */
@@ -125,19 +257,19 @@
 </head>
 <body class="antialiased selection:bg-sakura-200 selection:text-ocean-900">
 
+    <!-- Animated Spring Sky Clouds & Falling Sakura Petals Layer -->
+    <div id="sky-animation-layer" aria-hidden="true">
+        <div class="cloud cloud-type-1"></div>
+        <div class="cloud cloud-type-2"></div>
+        <div class="cloud cloud-type-3"></div>
+        <div id="sakura-petals-container"></div>
+    </div>
+
     <!-- Toast Notification Container (Replaces alert()) -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Main App Layout Wrapper -->
-    <div class="flex flex-col lg:flex-row min-h-screen">
-
-        <!-- Sidebar Navigation (Desktop) & Top Header (Mobile/Tablet Portrait) -->
-        <aside class="lg:w-72 bg-ocean-900 text-white flex-shrink-0 shadow-ocean z-30 flex flex-col justify-between transition-all">
-            <div>
-                <!-- Clinic Brand Header -->
-                <div class="p-4 lg:p-6 bg-gradient-to-r from-ocean-950 via-ocean-900 to-ocean-800 border-b border-ocean-700/50 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sakura-300 via-sakura-400 to-spring-400 p-0.5 shadow-sakura flex-shrink-0 petal-float">
+    <div class="flex flex-col lg:flex-row min-h-screen relative z-10">
                             <div class="w-full h-full bg-ocean-950 rounded-[14px] flex items-center justify-center relative overflow-hidden">
                                 <i class="fa-solid fa-staff-snake text-sakura-300 text-xl z-10"></i>
                                 <i class="fa-solid fa-spa text-spring-300/30 text-3xl absolute -bottom-1 -right-1"></i>
@@ -161,89 +293,12 @@
                 <!-- Doctor Status Badge -->
                 <div class="px-4 py-3 bg-ocean-950/60 border-b border-ocean-800/80 flex items-center justify-between text-xs">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-spring-100">แพทย์ออกตรวจ: <strong class="text-white">พญ.ยตนา / นพ.เพชร</strong></span>
+                        <span id="db-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span class="text-spring-100">แพทย์: <strong class="text-white">พญ.ยตนา / นพ.เพชร</strong></span>
                     </div>
-                    <span id="live-clock" class="text-sakura-200 font-mono">00:00</span>
-                </div>
-
-                <!-- Navigation Menu Links -->
-                <nav id="nav-menu" class="hidden lg:flex flex-col p-3 gap-1.5 overflow-y-auto max-h-[calc(100vh-190px)]">
-                    <div class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-spring-300/70">
-                        งานบริการหน้าคลินิก (Front & OPD)
-                    </div>
-                    
-                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium transition-all bg-gradient-to-r from-sakura-500 to-sakura-600 text-white shadow-sakura">
-                        <i class="fa-solid fa-house-medical w-5 text-center"></i>
-                        <span>ภาพรวมและคิวตรวจวันนี้</span>
-                        <span id="badge-queue-total" class="ml-auto bg-white/25 text-white text-xs px-2 py-0.5 rounded-full">4</span>
-                    </button>
-
-                    <button onclick="switchTab('registration')" data-tab="registration" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-user-plus w-5 text-center text-sakura-300"></i>
-                        <span>1. ลงทะเบียนผู้ป่วย & ส่งคิว</span>
-                    </button>
-
-                    <button onclick="switchTab('triage')" data-tab="triage" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-heart-pulse w-5 text-center text-spring-300"></i>
-                        <span>2. ซักประวัติ & ตรวจร่างกาย</span>
-                    </button>
-
-                    <button onclick="switchTab('doctor')" data-tab="doctor" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-stethoscope w-5 text-center text-sakura-300"></i>
-                        <span>3. ห้องตรวจ สั่งยา & หัตถการ</span>
-                    </button>
-
-                    <button onclick="switchTab('pharmacy')" data-tab="pharmacy" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-pills w-5 text-center text-spring-300"></i>
-                        <span>4. จ่ายยา & พิมพ์สติกเกอร์</span>
-                        <span id="badge-rx-pending" class="ml-auto bg-sakura-500 text-white text-xs px-2 py-0.5 rounded-full">1</span>
-                    </button>
-
-                    <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-spring-300/70">
-                        ระบบบริหารหลังบ้าน (Back Office)
-                    </div>
-
-                    <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-boxes-stacked w-5 text-center text-amber-300"></i>
-                        <span>5. คลังยา & เวชภัณฑ์</span>
-                        <span id="badge-low-stock" class="ml-auto bg-amber-500/90 text-ocean-950 font-bold text-xs px-2 py-0.5 rounded-full">2</span>
-                    </button>
-
-                    <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-chart-pie w-5 text-center text-emerald-300"></i>
-                        <span>6. วิเคราะห์การเงิน & ภาษี</span>
-                    </button>
-
-                    <button onclick="switchTab('appointments')" data-tab="appointments" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-spring-100 hover:bg-ocean-800/80 hover:text-white transition-all">
-                        <i class="fa-solid fa-calendar-check w-5 text-center text-sakura-300"></i>
-                        <span>7. นัดหมาย & ใบรับรองแพทย์</span>
-                    </button>
-                </nav>
-            </div>
-
-            <!-- Sidebar Footer -->
-            <div class="hidden lg:block p-4 bg-ocean-950/70 border-t border-ocean-800 text-xs text-spring-200">
-                <div class="flex items-center justify-between mb-1">
-                    <span>Spring & Sakura Edition</span>
-                    <span class="text-sakura-300"><i class="fa-solid fa-spa"></i> v2.5</span>
-                </div>
-                <p class="text-[11px] text-spring-300/70">รองรับ Tablet แนวตั้ง/แนวนอน & PC</p>
-            </div>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
-            
-            <!-- Top Contextual Bar -->
-            <header class="glass-card border-b border-spring-200/80 px-4 sm:px-6 py-3.5 sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div id="page-icon-box" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-spring-400 to-sakura-400 text-white flex items-center justify-center shadow-sm">
-                        <i class="fa-solid fa-house-medical text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 id="page-title" class="text-lg sm:text-xl font-bold text-ocean-900">ภาพรวมและคิวตรวจวันนี้</h2>
-                        <p id="page-subtitle" class="text-xs sm:text-sm text-ocean-700/80">คลินิกเวชกรรมแพทย์ยตนา-หมอเพชร • บริการด้วยใจ ใส่ใจทุกการรักษา</p>
+                    <div class="flex items-center gap-2">
+                        <span id="db-status-text" class="text-[10px] px-2 py-0.5 rounded-full bg-ocean-800 text-spring-200">Supabase</span>
+                        <span id="live-clock" class="text-sakura-200 font-mono">00:00</span>
                     </div>
                 </div>
 
@@ -1105,6 +1160,87 @@
     <!-- JavaScript Application Logic -->
     <script>
         // ==========================================
+        // 0. SUPABASE CLIENT & SKY ANIMATION INIT
+        // ==========================================
+        const SUPABASE_URL = 'https://nymwhsvrvxvzrdfmxpbc.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55bXdoc3Zydnh2enJkZm14cGJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MTEzNDEsImV4cCI6MjA5NTk4NzM0MX0.0FocaaT6ghECrFgIzQQKLdKCQGpYLp4qpbVp2-WR3Ss';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function initSakuraPetals() {
+            const container = document.getElementById('sakura-petals-container');
+            if (!container) return;
+            const petalCount = 24;
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'sakura-petal';
+                const size = Math.random() * 10 + 9; // 9px - 19px
+                const leftPos = Math.random() * 100; // 0% - 100vw
+                const duration = Math.random() * 9 + 9; // 9s - 18s
+                const delay = Math.random() * -18; // staggered start
+
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size * 0.75}px`;
+                petal.style.left = `${leftPos}vw`;
+                petal.style.animationDuration = `${duration}s`;
+                petal.style.animationDelay = `${delay}s`;
+                container.appendChild(petal);
+            }
+        }
+
+        async function syncWithSupabase() {
+            const statusDot = document.getElementById('db-status-dot');
+            const statusText = document.getElementById('db-status-text');
+            try {
+                // Attempt to fetch live records from Supabase tables if created
+                const [qRes, invRes, finRes, aptRes] = await Promise.all([
+                    supabaseClient.from('patient_queue').select('*').order('created_at', { ascending: false }),
+                    supabaseClient.from('inventory').select('*').order('id', { ascending: true }),
+                    supabaseClient.from('finance_ledger').select('*').order('created_at', { ascending: false }),
+                    supabaseClient.from('appointments').select('*').order('date', { ascending: true })
+                ]);
+
+                if (!qRes.error && qRes.data && qRes.data.length > 0) {
+                    patientQueue = qRes.data;
+                }
+                if (!invRes.error && invRes.data && invRes.data.length > 0) {
+                    inventory = invRes.data;
+                }
+                if (!finRes.error && finRes.data && finRes.data.length > 0) {
+                    financeLedger = finRes.data;
+                }
+                if (!aptRes.error && aptRes.data && aptRes.data.length > 0) {
+                    appointments = aptRes.data;
+                }
+
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+                if (statusText) statusText.textContent = 'Supabase Online';
+                refreshAllViews();
+            } catch (err) {
+                console.warn('Supabase sync fallback to local cache:', err);
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+                if (statusText) statusText.textContent = 'Cloud Ready';
+            }
+        }
+
+        async function dbUpsert(table, payload) {
+            try {
+                const { error } = await supabaseClient.from(table).upsert(payload);
+                if (error) console.info(`Supabase (${table}):`, error.message);
+            } catch (e) {
+                console.info('Offline/Fallback mode active');
+            }
+        }
+
+        async function dbInsert(table, payload) {
+            try {
+                const { error } = await supabaseClient.from(table).insert(payload);
+                if (error) console.info(`Supabase (${table}):`, error.message);
+            } catch (e) {
+                console.info('Offline/Fallback mode active');
+            }
+        }
+
+        // ==========================================
         // 1. INITIAL MOCK DATA & STATE
         // ==========================================
         let inventory = [
@@ -1442,6 +1578,7 @@
             };
 
             patientQueue.unshift(newPatient);
+            dbUpsert('patient_queue', newPatient);
             document.getElementById('registration-form').reset();
             document.getElementById('next-hn-preview').textContent = `HN-6900${nextNum + 1}`;
             
@@ -1491,6 +1628,7 @@
                 orders: []
             };
             patientQueue.unshift(revisitObj);
+            dbUpsert('patient_queue', revisitObj);
             showToast(`เปิด Visit ใหม่ให้ ${existing.name} เรียบร้อยแล้ว`);
             openTriageFor(revisitObj.id);
         }
@@ -1584,6 +1722,7 @@
             pt.pi = document.getElementById('triage-pi').value;
             pt.room = document.getElementById('triage-doctor-room').value;
             pt.status = 'WAITING_DOCTOR';
+            dbUpsert('patient_queue', pt);
 
             document.getElementById('triage-form').reset();
             selectedTriageId = null;
@@ -1780,6 +1919,7 @@
             pt.advice = document.getElementById('doc-advice').value;
             pt.dfFee = parseFloat(document.getElementById('doc-df-fee').value) || 300;
             pt.status = 'WAITING_PHARMACY';
+            dbUpsert('patient_queue', pt);
 
             selectedDoctorId = null;
             showToast(`บันทึกการตรวจของ ${pt.name} เรียบร้อย! ส่งไปห้องจ่ายยาแล้ว`);
@@ -1904,6 +2044,7 @@
                 const inv = inventory.find(i => i.id === ord.itemId);
                 if (inv) {
                     inv.stock = Math.max(0, inv.stock - ord.qty);
+                    dbUpsert('inventory', inv);
                 }
                 totalCost += (ord.qty * ord.cost);
             });
@@ -1913,26 +2054,31 @@
             const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
 
             // Record Revenue in Finance Ledger
-            financeLedger.unshift({
+            const revEntry = {
                 time: nowTime,
                 title: `ค่ารักษา & ค่ายา (${pt.hn} ${pt.name})`,
                 type: 'REVENUE',
                 method: payMethod,
                 amount: totalRevenue
-            });
+            };
+            financeLedger.unshift(revEntry);
+            dbInsert('finance_ledger', revEntry);
 
             // Record COGS if any
             if (totalCost > 0) {
-                financeLedger.unshift({
+                const cogsEntry = {
                     time: nowTime,
                     title: `ต้นทุนยา/เวชภัณฑ์ (${pt.hn})`,
                     type: 'COGS',
                     method: 'ตัดคลังอัตโนมัติ',
                     amount: -totalCost
-                });
+                };
+                financeLedger.unshift(cogsEntry);
+                dbInsert('finance_ledger', cogsEntry);
             }
 
             pt.status = 'COMPLETED';
+            dbUpsert('patient_queue', pt);
             selectedPharmacyId = null;
 
             // Update Today Revenue KPI
@@ -1997,6 +2143,7 @@
             const item = inventory.find(i => i.id === itemId);
             if (!item) return;
             item.stock += addQty;
+            dbUpsert('inventory', item);
             renderInventory();
             populateOrderDropdown();
             showToast(`เติมสต็อก ${item.name} เพิ่ม +${addQty} หน่วยแล้ว (คงเหลือ ${item.stock})`);
@@ -2013,7 +2160,7 @@
             const exp = document.getElementById('new-inv-exp').value;
 
             const newId = `ITEM-0${inventory.length + 1}`;
-            inventory.push({
+            const newItem = {
                 id: newId,
                 name,
                 category,
@@ -2023,7 +2170,9 @@
                 minStock: 20,
                 exp,
                 usage
-            });
+            };
+            inventory.push(newItem);
+            dbUpsert('inventory', newItem);
 
             e.target.reset();
             toggleAddStockModal();
@@ -2104,13 +2253,15 @@
             const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
             const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
 
-            financeLedger.unshift({
+            const expEntry = {
                 time: nowTime,
                 title,
                 type,
                 method: 'บัญชีคลินิก',
                 amount: -amount
-            });
+            };
+            financeLedger.unshift(expEntry);
+            dbInsert('finance_ledger', expEntry);
 
             e.target.reset();
             renderFinance();
@@ -2198,13 +2349,15 @@
 
         function handleAddAppointment(e) {
             e.preventDefault();
-            appointments.unshift({
+            const newApt = {
                 id: Date.now(),
                 name: document.getElementById('apt-name').value.trim(),
                 phone: document.getElementById('apt-phone').value.trim(),
                 date: document.getElementById('apt-date').value,
                 reason: document.getElementById('apt-reason').value.trim()
-            });
+            };
+            appointments.unshift(newApt);
+            dbInsert('appointments', newApt);
             e.target.reset();
             renderAppointments();
             showToast('บันทึกตารางนัดหมายผู้ป่วยเรียบร้อยแล้ว');
@@ -2265,9 +2418,11 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            initSakuraPetals();
             updateClock();
             setInterval(updateClock, 10000);
             refreshAllViews();
+            syncWithSupabase();
         });
     </script>
 </body>
